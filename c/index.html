@@ -55,7 +55,7 @@
 (function () {
   // Works both at the domain root (letsrun.co.il) and under a project path (…github.io/letsrun-site).
   // Accepted forms: /c/<token>, /r/<id> (served by 404.html) and /c/?t=<token>, /r/?id=<id> (real pages, so link
-  // previews get a 200).
+  // previews get a 200). /r/?ride=<id> is a ride to a race.
   var path = location.pathname, q = new URLSearchParams(location.search);
   var m = path.match(/\/(c|r|g)\/([A-Za-z0-9_-]{6,64})\/?$/);
   var kind = m ? m[1] : null, id = m ? m[2] : null;
@@ -64,6 +64,8 @@
     var v = k && (q.get('t') || q.get('id'));
     if (k && v && /^[A-Za-z0-9_-]{6,64}$/.test(v)) { kind = k[1]; id = v; }
   }
+  var ride = !kind && /\/r\/(index\.html)?$/.test(path) && q.get('ride');
+  if (ride && /^[0-9a-f-]{36}$/i.test(ride)) { kind = 'ride'; id = ride; }
   var base = path.replace(/\/(c|r|g)\/[^/]*$/, '/').replace(/\/404\.html$/, '/');
   document.getElementById('home').href = base;
   if (!kind) return;
@@ -71,7 +73,8 @@
   var texts = {
     c: ['בוא נרוץ — בקשת חיבור', 'בואו נתחבר בבוא נרוץ', 'פותחים את האפליקציה ושולחים בקשת חיבור. החיבור נוצר רק אחרי ששני הצדדים מאשרים.'],
     r: ['בוא נרוץ — הוזמנת לריצה', 'הוזמנת לריצה', 'פותחים את האפליקציה כדי לראות את הריצה ולהצטרף.'],
-    g: ['בוא נרוץ — הוזמנת לקבוצה', 'הוזמנת לקבוצת ריצה', 'פותחים את האפליקציה כדי להצטרף לקבוצה ולרוץ יחד קבוע.']
+    g: ['בוא נרוץ — הוזמנת לקבוצה', 'הוזמנת לקבוצת ריצה', 'פותחים את האפליקציה כדי להצטרף לקבוצה ולרוץ יחד קבוע.'],
+    ride: ['בוא נרוץ — נסיעה למרוץ', 'יש מקום ברכב למרוץ', 'פותחים את האפליקציה כדי לראות מתי יוצאים ומאיפה, ולבקש מקום.']
   }[kind];
   document.title = texts[0];
   document.getElementById('title').textContent = texts[1];
